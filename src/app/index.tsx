@@ -1,7 +1,8 @@
 import * as Device from 'expo-device';
+import {useState} from 'react';
 import { Platform, StyleSheet, TextInput, Text, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-
+import { generateText } from 'ai';
 import { AnimatedIcon } from '@/components/animated-icon';
 import { HintRow } from '@/components/hint-row';
 import { ThemedText } from '@/components/themed-text';
@@ -28,32 +29,47 @@ function getDevMenuHint() {
   );
 }
 
+
 export default function HomeScreen() {
+
+  const [userResponse, setUserResponse] = useState('');
+
+
+
+
+
+  async function generateList() {
+    const { text }  = await generateText({
+      model: 'openai/gpt-6-astra',
+      prompt: 'hello',
+    })
+
+    console.log(text)
+
+
+  }
+
+
+
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <ThemedText type="title" style={styles.title}>🪜</ThemedText>
-          <ThemedText type="title" style={styles.title}>
-            Smallsteps
-          </ThemedText>
-          <ThemedText type="code" style={styles.code}>
-          "Bigger goals, smaller steps."
-          </ThemedText>
-          <ThemedText type="text" style={styles.title}>
-          What do you want to get done today?
-          </ThemedText>
-        </ThemedView>
-        // testing
+      <Text style={styles.title}>🪜</Text>
+
+      <Text style={styles.title}>Smallsteps</Text>
+      <Text style={styles.heading}>Bigger goals, smaller steps</Text>
+
         <TextInput
         editable
         multiline
         numberOfLines={4}
         maxLength={40}
         style={styles.input}
+        value={userResponse}
+        onChangeText={setUserResponse}
         />
-        <TouchableOpacity style={styles.button}>
-        <Text style={styles.text}>Press Me</Text>
+        <TouchableOpacity style={styles.button} onPress={generateList}>
+        <Text style={styles.text}>SUBMIT</Text>
         </TouchableOpacity>
       </SafeAreaView>
     </ThemedView>
@@ -84,6 +100,8 @@ const styles = StyleSheet.create({
   },
   title: {
     textAlign: 'center',
+    color: 'white',
+    fontSize: 60,
   },
   code: {
     textTransform: 'uppercase',
@@ -98,7 +116,7 @@ const styles = StyleSheet.create({
   input: {
     margin: 12,
     width: 250,
-    height: 250,
+    height: 10,
     padding: 10,
     borderColor: '#8a5a0c',
     borderWidth: 10,
@@ -111,7 +129,9 @@ const styles = StyleSheet.create({
     padding: 10,
 
   },
-  text: {
+  heading: {
     color: 'white',
-  }
-});
+  }});
+
+
+
