@@ -1,5 +1,5 @@
 import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
+import { Platform, StyleSheet, TextInput, Text, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AnimatedIcon } from '@/components/animated-icon';
@@ -33,29 +33,27 @@ export default function HomeScreen() {
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
         <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
+          <ThemedText type="title" style={styles.title}>🪜</ThemedText>
           <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
+            Smallsteps
+          </ThemedText>
+          <ThemedText type="code" style={styles.code}>
+          "Bigger goals, smaller steps."
+          </ThemedText>
+          <ThemedText type="text" style={styles.title}>
+          What do you want to get done today?
           </ThemedText>
         </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
+        <TextInput
+        editable
+        multiline
+        numberOfLines={4}
+        maxLength={40}
+        style={styles.input}
+        />
+        <TouchableOpacity style={styles.button}>
+        <Text style={styles.text}>Press Me</Text>
+        </TouchableOpacity>
       </SafeAreaView>
     </ThemedView>
   );
@@ -74,6 +72,7 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     paddingBottom: BottomTabInset + Spacing.three,
     maxWidth: MaxContentWidth,
+
   },
   heroSection: {
     alignItems: 'center',
@@ -95,4 +94,23 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.four,
     borderRadius: Spacing.four,
   },
+  input: {
+    margin: 12,
+    width: 250,
+    height: 250,
+    padding: 10,
+    borderColor: '#8a5a0c',
+    borderWidth: 10,
+    backgroundColor: "white"
+  },
+  button: {
+    alignItems: 'center',
+    backgroundColor: '#8a5a0c',
+    color: 'white',
+    padding: 10,
+
+  },
+  text: {
+    color: 'white',
+  }
 });
