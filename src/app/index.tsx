@@ -44,6 +44,7 @@ export default function HomeScreen() {
           What do you want to get done today?
           </ThemedText>
         </ThemedView>
+        // testing
         <TextInput
         editable
         multiline
