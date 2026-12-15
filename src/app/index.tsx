@@ -1,6 +1,7 @@
 import * as Device from 'expo-device';
-import {useState} from 'react';
-import { Platform, StyleSheet, TextInput, Text, TouchableOpacity } from 'react-native';
+import {useState, useEffect} from 'react';
+import { Platform, StyleSheet, TextInput, Text, TouchableOpacity, View, FlatList } from 'react-native';
+import { supabase } from './lib/supabase';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { generateText } from 'ai';
 import { AnimatedIcon } from '@/components/animated-icon';
@@ -9,72 +10,84 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { WebBadge } from '@/components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { GoogleGenAI } from '@google/genai';
+import { anthropic } from "@ai-sdk/anthropic";
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
+
+type Instrument = {
+  id: numberOfLines
+  name: string
 }
 
 
 export default function HomeScreen() {
 
   const [userResponse, setUserResponse] = useState('');
+  const [instruments, setInstruments] = useState<Instrument[]>([])
+  const [error, setError] = useState<string | null>(null)
 
 
+  useEffect(() => {
+    getInstruments()
+  }, [])
 
 
+  async function getInstruments() {
+    const { data, error } = await supabase.from('instruments').select()
+    if (error) {
+      setError(error.message)
+      return
+    }
+    setInstruments(data ?? [])
+  }
 
-  async function generateList() {
-    const { text }  = await generateText({
-      model: 'openai/gpt-6-astra',
-      prompt: 'hello',
-    })
+  if (error) {
+    return (
+      <View style={styles.container}>
+      <Text>Error loading instruments: {error}</Text>
+      </View>
+    )
+  }
 
-    console.log(text)
+  return (
+    <ThemedView style={styles.container}>
+    <SafeAreaView style={styles.safeArea}>
+    <Text style={styles.title}>🪜</Text>
+
+    <Text style={styles.title}>Smallsteps</Text>
+    <Text style={styles.heading}>Bigger goals, smaller steps</Text>
+
+    <FlatList
+    data={instruments}
+    keyExtractor={(item) => item.id.toString()}
+    renderItem={({ item }) => <Text style={styles.item}>{item.name}</Text>}
+    />
+
+    <TextInput
+    editable
+    multiline
+    numberOfLines={4}
+    maxLength={40}
+    style={styles.input}
+    value={userResponse}
+    onChangeText={setUserResponse}
+    />
+    <TouchableOpacity style={styles.button}>
+    <Text style={styles.text}>SUBMIT</Text>
+    </TouchableOpacity>
+    </SafeAreaView>
+    </ThemedView>
+  );
+
 
 
   }
 
 
 
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-      <Text style={styles.title}>🪜</Text>
 
-      <Text style={styles.title}>Smallsteps</Text>
-      <Text style={styles.heading}>Bigger goals, smaller steps</Text>
 
-        <TextInput
-        editable
-        multiline
-        numberOfLines={4}
-        maxLength={40}
-        style={styles.input}
-        value={userResponse}
-        onChangeText={setUserResponse}
-        />
-        <TouchableOpacity style={styles.button} onPress={generateList}>
-        <Text style={styles.text}>SUBMIT</Text>
-        </TouchableOpacity>
-      </SafeAreaView>
-    </ThemedView>
-  );
-}
+
 
 const styles = StyleSheet.create({
   container: {
@@ -112,6 +125,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.four,
     borderRadius: Spacing.four,
+  },
+  item: {
+    padding: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#ccc',
+    color: 'white',
   },
   input: {
     margin: 12,
